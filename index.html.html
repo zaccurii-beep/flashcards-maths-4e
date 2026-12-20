@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards Maths 4e — M. Zaccuri</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f9;
+      --text: #182032;
+      --muted: #5a6782;
+      --primary: #2554c7;
+      --primary-hover: #1b419e;
+      --accent: #0f9d76;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: #dce3f0;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(24, 32, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b3b8c 0%, #2554c7 60%, #0f9d76 100%);
+      color: #fff;
+      padding: 24px 20px;
+    }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-warn {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+    }
+
+    .btn-success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    main {
+      padding: 24px 20px 48px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .chapter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(24, 32, 50, 0.04);
+    }
+
+    .chapter-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .chapter-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .chapter-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .chapter-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .study-panel {
+      display: none;
+    }
+
+    .study-panel.active {
+      display: block;
+    }
+
+    .study-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .badge-type {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border-color: #c7d2fe;
+    }
+
+    .badge-exo {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .scene {
+      perspective: 1200px;
+      margin-bottom: 18px;
+    }
+
+    .flashcard {
+      position: relative;
+      min-height: 310px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: relative;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      min-height: 310px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: #f9fbff;
+    }
+
+    .card-objective {
+      font-size: 0.86rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card-question {
+      font-size: 1.25rem;
+      font-weight: 650;
+      white-space: pre-line;
+    }
+
+    .card-answer {
+      font-size: 1.08rem;
+      white-space: pre-line;
+    }
+
+    .card-hint {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 640px) {
+      .face { padding: 20px; min-height: 270px; }
+      .card-question { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-top">
+      <div>
+        <h1>Flashcards Maths 4e</h1>
+        <p class="subtitle">Cours de M. Zaccuri — 19 chapitres, cours &amp; exercices similaires (sauvegarde locale)</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-light" id="btnExport">Exporter JSON</button>
+        <button class="btn-light" id="btnReset">Réinitialiser</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats-bar" aria-label="Statistiques">
+      <div class="stat-card">
+        <div class="stat-label">Cartes maîtrisées</div>
+        <div class="stat-value" id="statMastered">0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">À revoir</div>
+        <div class="stat-value" id="statReview">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Réponses enregistrées</div>
+        <div class="stat-value" id="statAttempts">0</div>
+      </div>
+    </section>
+
+    <section id="homeView">
+      <div class="mode-bar">
+        <button class="btn-primary" id="btnRandom">Mode aléatoire (tous chapitres)</button>
+        <button class="btn-accent" id="btnReviewOnly">Réviser uniquement les cartes « À revoir »</button>
+      </div>
+      <div class="chapters-grid" id="chaptersGrid"></div>
+    </section>
+
+    <section class="study-panel" id="studyView">
+      <div class="study-top">
+        <button class="btn-secondary" id="btnBack">← Retour aux chapitres</button>
+        <div class="badges">
+          <span class="badge" id="badgeChapter">Chapitre</span>
+          <span class="badge" id="badgeType">Cours</span>
+          <span class="badge" id="badgeQueue">Reste : 0</span>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div class="flashcard" id="flashcard" title="Cliquer pour retourner la carte">
+          <div class="face face-front">
+            <div class="card-objective" id="cardObjective"></div>
+            <div class="card-question" id="cardQuestion"></div>
+            <div class="card-hint">Clique sur la carte ou appuie sur Espace pour voir la correction.</div>
+          </div>
+          <div class="face face-back">
+            <div class="card-objective" id="cardObjectiveBack"></div>
+            <div class="card-answer" id="cardAnswer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="controls-group">
+          <button class="btn-secondary" id="btnFlip">Retourner</button>
+          <button class="btn-warn" id="btnSimilar">Exercice similaire</button>
+        </div>
+        <div class="controls-group">
+          <button class="btn-warn" id="btnAgain">À revoir (fin de série)</button>
+          <button class="btn-success" id="btnMastered">Maîtrisé</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "flashcards_maths_4e_zaccuri_v1";
+
+    const CHAPTERS = [
+      { id: 1, title: "Carrés et racines carrées" },
+      { id: 2, title: "Théorème de Pythagore (1/2 : Sens direct)" },
+      { id: 3, title: "Les nombres relatifs" },
+      { id: 4, title: "Théorème de Pythagore (2/2 : Réciproque)" },
+      { id: 5, title: "Divisibilité et nombres premiers" },
+      { id: 6, title: "Les nombres rationnels (1/2 : Définition)" },
+      { id: 7, title: "Résoudre des problèmes de proportionnalité" },
+      { id: 8, title: "Les nombres rationnels (2/2 : Opérations)" },
+      { id: 9, title: "Proportions et pourcentages" },
+      { id: 10, title: "Les solides de l'espace" },
+      { id: 11, title: "Les puissances" },
+      { id: 12, title: "Théorème de Thalès et sa réciproque" },
+      { id: 13, title: "Algèbre (1/2 : Calcul littéral)" },
+      { id: 14, title: "Calculs de probabilité" },
+      { id: 15, title: "Algèbre (1/2 : Équations)" },
+      { id: 16, title: "Le cosinus d'un angle" },
+      { id: 17, title: "Les statistiques" },
+      { id: 18, title: "Transformation de figures" },
+      { id: 19, title: "La vitesse" }
+    ];
+
+    const CARDS = [
+      // Chapitre 1
+      { id: "c1-o1-cours", chapter: 1, objective: "Objectif 1 : Carrés parfaits", type: "cours", q: "Quelle est l'erreur classique avec « au carré » ?", a: "« Au carré » ne signifie pas multiplier par 2 : 5² = 5 × 5 = 25 (et non 10)." },
+      { id: "c1-o1-exo", chapter: 1, objective: "Objectif 1 : Carrés parfaits", type: "exo", gen: "c1_carre_parfait", q: "Donne le carré parfait de 7 et écris la multiplication associée.", a: "7² = 7 × 7 = 49." },
+      { id: "c1-o2-exo", chapter: 1, objective: "Objectif 2 : Calculer le carré d'un décimal", type: "exo", gen: "c1_carre_dec", q: "Calcule 0,2².", a: "0,2² = 0,2 × 0,2 = 0,04." },
+      { id: "c1-o2-aire", chapter: 1, objective: "Objectif 2 : Aire d'un carré", type: "exo", gen: "c1_aire_carre", q: "Quelle est l'aire d'un carré de côté 6,2 cm ?", a: "A = c² = 6,2 × 6,2 = 38,44 cm²." },
+      { id: "c1-o3-cours", chapter: 1, objective: "Objectif 3 : Racines carrées", type: "cours", q: "Quel est le signe de la racine carrée d'un nombre positif ? Existe-t-il √(-9) ?", a: "La racine carrée est toujours positive. √(-9) n'existe pas (aucun carré n'est négatif)." },
+      { id: "c1-o3-exo", chapter: 1, objective: "Objectif 3 : Côté d'un carré", type: "exo", gen: "c1_cote_carre", q: "L'aire d'un carré est 16 cm². Quelle est la longueur de son côté ?", a: "c = √16 = 4 cm (car 4 × 4 = 16)." },
+
+      // Chapitre 2
+      { id: "c2-o1-cours", chapter: 2, objective: "Objectif 1 : Égalité de Pythagore", type: "cours", q: "Énonce le théorème de Pythagore.", a: "Si un triangle est rectangle, alors le carré de la longueur de l'hypoténuse est égal à la somme des carrés des longueurs des deux autres côtés." },
+      { id: "c2-o1-exo", chapter: 2, objective: "Objectif 1 : Égalité de Pythagore", type: "cours", q: "Dans un triangle MNP rectangle en P, quelle est l'égalité de Pythagore ?", a: "L'hypoténuse est [MN], donc MN² = MP² + NP²." },
+      { id: "c2-o2-exo1", chapter: 2, objective: "Objectif 2 : Calculer l'hypoténuse", type: "exo", gen: "c2_hyp", q: "IJK est rectangle en I avec IJ = 3 cm et IK = 4 cm. Calcule JK.", a: "JK² = 3² + 4² = 9 + 16 = 25, donc JK = √25 = 5 cm." },
+      { id: "c2-o2-exo2", chapter: 2, objective: "Objectif 2 : Calculer un côté de l'angle droit", type: "exo", gen: "c2_cote", q: "DEF est rectangle en D avec EF = 9 cm et DF = 6 cm. Calcule DE (arrondi au centième).", a: "DE² = EF² - DF² = 81 - 36 = 45, donc DE = √45 ≈ 6,71 cm." },
+
+      // Chapitre 3
+      { id: "c3-o1-cours", chapter: 3, objective: "Objectif 1 : Additionner des relatifs", type: "cours", q: "Comment additionner deux nombres relatifs de signes contraires ?", a: "On garde le signe du nombre ayant la plus grande distance à zéro et on soustrait leurs distances à zéro." },
+      { id: "c3-o2-exo", chapter: 3, objective: "Objectif 2 : Soustraire des relatifs", type: "exo", gen: "c3_sub", q: "Calcule (-4) - (-6).", a: "Soustraire revient à ajouter l'opposé : (-4) + 6 = 2." },
+      { id: "c3-o3-exo", chapter: 3, objective: "Objectif 3 : Multiplier des relatifs", type: "exo", gen: "c3_mul", q: "Calcule (-2) × (-5).", a: "Deux signes identiques donnent un résultat positif : (-2) × (-5) = 10." },
+      { id: "c3-o4-exo", chapter: 3, objective: "Objectif 4 : Diviser des relatifs", type: "exo", gen: "c3_div", q: "Calcule (-15) ÷ (-3).", a: "Même règle des signes que la multiplication : (-15) ÷ (-3) = 5." },
+
+      // Chapitre 4
+      { id: "c4-o1-cours", chapter: 4, objective: "Objectif 1 : Réciproque et contraposée", type: "cours", q: "Comment forme-t-on la réciproque d'une affirmation « Si A, alors B » ?", a: "En inversant hypothèse et conclusion : « Si B, alors A ». (Elle n'est pas toujours vraie.)" },
+      { id: "c4-o2-cours", chapter: 4, objective: "Objectif 2 : Réciproque de Pythagore", type: "cours", q: "À quoi sert la réciproque du théorème de Pythagore ?", a: "À prouver qu'un triangle est rectangle à partir de la longueur de ses trois côtés." },
+      { id: "c4-o3-exo", chapter: 4, objective: "Objectif 3 : Prouver rectangle ou non", type: "exo", gen: "c4_reciproque", q: "Dans SUT, ST = 5, SU = 3, UT = 4. Est-il rectangle ?", a: "ST² = 25 et SU² + UT² = 9 + 16 = 25. Égalité vérifiée : SUT est rectangle en U (réciproque)." },
+
+      // Chapitre 5
+      { id: "c5-o1-cours", chapter: 5, objective: "Objectif 1 : Division euclidienne", type: "cours", q: "Quelle égalité caractérise la division euclidienne de a par b ?", a: "a = b × q + r avec 0 ≤ r < b (q quotient, r reste)." },
+      { id: "c5-o2-exo", chapter: 5, objective: "Objectif 2 : Critères de divisibilité", type: "exo", gen: "c5_div3", q: "726 est-il divisible par 3 ? Justifie.", a: "Oui, la somme des chiffres vaut 7 + 2 + 6 = 15, qui est un multiple de 3." },
+      { id: "c5-o3-cours", chapter: 5, objective: "Objectif 3 : Nombres premiers", type: "cours", q: "Pourquoi 1 n'est-il pas un nombre premier ?", a: "Un nombre premier a exactement deux diviseurs distincts (1 et lui-même) ; 1 n'en a qu'un seul." },
+      { id: "c5-o4-exo", chapter: 5, objective: "Objectif 4 : Décomposition en facteurs premiers", type: "exo", gen: "c5_decomp", q: "Décompose 60 en produit de facteurs premiers.", a: "60 = 2 × 2 × 3 × 5 = 2² × 3 × 5." },
+
+      // Chapitre 6
+      { id: "c6-o1-cours", chapter: 6, objective: "Objectif 1 : Ensembles de nombres", type: "cours", q: "Quel ensemble contient tous les autres (entiers naturels, relatifs, décimaux) ?", a: "L'ensemble des nombres rationnels (nombres pouvant s'écrire sous forme de fraction)." },
+      { id: "c6-o2-cours", chapter: 6, objective: "Objectif 2 : Définition rationnel", type: "cours", q: "Écris -3 sous forme de fraction.", a: "-3 = -3/1 = -6/2." },
+      { id: "c6-o3-exo", chapter: 6, objective: "Objectif 3 : Multiplication à trous", type: "exo", gen: "c6_trou", q: "Complète : ... × 7 = 11.", a: "(11/7) × 7 = 11." },
+      { id: "c6-o4-cours", chapter: 6, objective: "Objectif 4 : Démasquer un rationnel", type: "cours", q: "Quelle est la particularité décimale d'un nombre rationnel ?", a: "Son écriture décimale est soit finie, soit périodique (ex. 1/3 = 0,333...)." },
+
+      // Chapitre 7
+      { id: "c7-o1-cours", chapter: 7, objective: "Objectif 1 : Reconnaître la proportionnalité", type: "cours", q: "Comment vérifier qu'un tableau est de proportionnalité ?", a: "Tous les quotients sont égaux (coefficient de proportionnalité) ou les produits en croix sont égaux." },
+      { id: "c7-o2-exo", chapter: 7, objective: "Objectif 2 : Quatrième proportionnelle", type: "exo", gen: "c7_regle3", q: "4 cm sur un plan représentent 45 m. Quelle distance réelle représentent 7 cm ?", a: "x = (45 × 7) / 4 = 78,75 m." },
+      { id: "c7-o3-cours", chapter: 7, objective: "Objectif 3 : Représentation graphique", type: "cours", q: "À quoi reconnaît-on une situation de proportionnalité sur un graphique ?", a: "À des points alignés sur une droite qui passe par l'origine du repère." },
+
+      // Chapitre 8
+      { id: "c8-o1-exo", chapter: 8, objective: "Objectif 1 : Fractions égales", type: "exo", gen: "c8_simpl", q: "Simplifie -63/75.", a: "Numérateur et dénominateur sont divisibles par 3 : -21/25." },
+      { id: "c8-o2-cours", chapter: 8, objective: "Objectif 2 : Égalité des produits en croix", type: "cours", q: "Si a/b = c/d, quelle égalité vérifie-t-on ?", a: "a × d = b × c." },
+      { id: "c8-o3-exo", chapter: 8, objective: "Objectif 3 : Addition de fractions", type: "exo", gen: "c8_add", q: "Calcule 5/2 + 2/3.", a: "Dénominateur commun 6 : 15/6 + 4/6 = 19/6." },
+      { id: "c8-o4-exo", chapter: 8, objective: "Objectif 4 : Multiplier des fractions", type: "exo", gen: "c8_mul", q: "Calcule (3/8) × (-7/4).", a: "(3 × (-7)) / (8 × 4) = -21/32." },
+      { id: "c8-o5-exo", chapter: 8, objective: "Objectif 5 : Diviser des fractions", type: "exo", gen: "c8_div", q: "Calcule (3/5) ÷ (2/7).", a: "Diviser revient à multiplier par l'inverse : (3/5) × (7/2) = 21/10." },
+
+      // Chapitre 9
+      { id: "c9-o1-cours", chapter: 9, objective: "Objectif 1 : Définition pourcentage", type: "cours", q: "Qu'est-ce qu'un pourcentage ?", a: "Une fraction de dénominateur 100 (ex. 12 % = 12/100)." },
+      { id: "c9-o2-exo", chapter: 9, objective: "Objectif 2 : Proportion en pourcentage", type: "exo", gen: "c9_prop", q: "Exprime 1291 sur 5000 en pourcentage.", a: "1291 / 5000 = 0,2582 = 25,82 %." },
+      { id: "c9-o3-exo", chapter: 9, objective: "Objectif 3 : Fraction d'une grandeur", type: "exo", gen: "c9_frac_grandeur", q: "Calcule les 2/3 de 33 cL.", a: "(2 × 33) / 3 = 22 cL." },
+      { id: "c9-o4-exo", chapter: 9, objective: "Objectif 4 : Réduction / augmentation", type: "exo", gen: "c9_reduc", q: "Un article à 19,90 € est soldé de 20 %. Quel est son nouveau prix ?", a: "Remise : 0,2 × 19,90 = 3,98 €. Nouveau prix : 19,90 - 3,98 = 15,92 €." },
+
+      // Chapitre 10
+      { id: "c10-o1-cours", chapter: 10, objective: "Objectif 1 : Dimensions de l'espace", type: "cours", q: "Combien de coordonnées repèrent un point dans l'espace ?", a: "Trois coordonnées : (x ; y ; z) — abscisse, ordonnée et altitude." },
+      { id: "c10-o2-cours", chapter: 10, objective: "Objectif 2 : Pavé droit", type: "cours", q: "Combien de faces, sommets et arêtes a un parallélépipède rectangle ?", a: "6 faces rectangulaires, 8 sommets et 12 arêtes. Volume : Aire de la base × hauteur." },
+      { id: "c10-o3-exo", chapter: 10, objective: "Objectif 3 : Volume d'une pyramide", type: "exo", gen: "c10_pyramide", q: "Calcule le volume d'une pyramide à base carrée de côté 4 cm et de hauteur 6 cm.", a: "V = (4 × 4 × 6) / 3 = 96 / 3 = 32 cm³." },
+      { id: "c10-o4-cours", chapter: 10, objective: "Objectif 4 : Cône de révolution", type: "cours", q: "Quelle est la formule du volume d'un cône de révolution ?", a: "V = (Aire de la base × hauteur) / 3 = (π × r² × h) / 3." },
+
+      // Chapitre 11
+      { id: "c11-o1-exo", chapter: 11, objective: "Objectif 1 : Exposant négatif", type: "exo", gen: "c11_neg", q: "Calcule 2⁻⁵ sous forme de fraction et d'écriture décimale.", a: "2⁻⁵ = 1 / 2⁵ = 1/32 = 0,03125." },
+      { id: "c11-o2-exo", chapter: 11, objective: "Objectif 2 : Produit de puissances", type: "exo", gen: "c11_prod", q: "Écris 2³ × 2⁴ sous la forme d'une seule puissance.", a: "aⁿ × aᵖ = aⁿ⁺ᵖ, donc 2³⁺⁴ = 2⁷." },
+      { id: "c11-o3-exo", chapter: 11, objective: "Objectif 3 : Quotient de puissances", type: "exo", gen: "c11_quot", q: "Écris 2⁵ / 2³ sous la forme d'une seule puissance.", a: "aⁿ / aᵖ = aⁿ⁻ᵖ, donc 2⁵⁻³ = 2²." },
+      { id: "c11-o4-cours", chapter: 11, objective: "Objectif 4 : Puissances de 10", type: "cours", q: "À quoi correspond l'exposant dans 10²³ ?", a: "Au nombre de zéros après le 1 (1 suivi de 23 zéros)." },
+      { id: "c11-o5-exo", chapter: 11, objective: "Objectif 5 : Notation scientifique", type: "exo", gen: "c11_sci", q: "Écris 0,0027 en notation scientifique.", a: "2,7 × 10⁻³ (avec 1 ≤ a < 10)." },
+      { id: "c11-o6-exo", chapter: 11, objective: "Objectif 6 : Préfixes multiplicateurs", type: "exo", gen: "c11_prefix", q: "Convertis 38 nm en mètres.", a: "Nano = 10⁻⁹, donc 38 nm = 38 × 10⁻⁹ m." },
+
+      // Chapitre 12
+      { id: "c12-o1-cours", chapter: 12, objective: "Objectif 1 : Égalité de Thalès", type: "cours", q: "Dans une configuration de Thalès avec (MN)//(BC), écris l'égalité des rapports.", a: "AM/AB = AN/AC = MN/BC." },
+      { id: "c12-o2-exo", chapter: 12, objective: "Objectif 2 : Calculer une longueur (Thalès)", type: "exo", gen: "c12_calc", q: "Avec AD/AB = AE/AC = DE/BC et 4/9 = AE/12 = 3/BC, calcule AE.", a: "AE = (4 × 12) / 9 = 48/9 = 16/3 ≈ 5,33 cm." },
+      { id: "c12-o3-cours", chapter: 12, objective: "Objectif 3 : Réciproque de Thalès", type: "cours", q: "Que conclut-on si les rapports ne sont pas égaux ?", a: "Les droites ne sont pas parallèles (contraposée du théorème de Thalès)." },
+      { id: "c12-o4-cours", chapter: 12, objective: "Objectif 4 : Démontrer le parallélisme", type: "cours", q: "Quelle précaution faut-il vérifier pour appliquer la réciproque de Thalès ?", a: "L'alignement des points dans le même ordre et l'égalité des produits en croix." },
+
+      // Chapitre 13
+      { id: "c13-o1-cours", chapter: 13, objective: "Objectif 1 : Simplifier une expression", type: "cours", q: "Quand peut-on supprimer le signe × dans une expression littérale ?", a: "Devant une lettre ou devant une parenthèse (ex. 5 × (x + 4) = 5(x + 4))." },
+      { id: "c13-o2-exo", chapter: 13, objective: "Objectif 2 : Réduire une somme", type: "exo", gen: "c13_red", q: "Réduis A = 3x + 2x.", a: "A = (3 + 2)x = 5x." },
+      { id: "c13-o3-exo", chapter: 13, objective: "Objectif 3 : Développer", type: "exo", gen: "c13_dev", q: "Développe E = 7(4 + x).", a: "E = 7 × 4 + 7 × x = 28 + 7x." },
+      { id: "c13-o4-exo", chapter: 13, objective: "Objectif 4 : Factoriser", type: "exo", gen: "c13_fact", q: "Factorise A = 5x + 25.", a: "A = 5(x + 5)." },
+      { id: "c13-o5-exo", chapter: 13, objective: "Objectif 5 : Opposé d'une expression", type: "exo", gen: "c13_opp", q: "Supprime les parenthèses : A = -(x - 3).", a: "A = -x + 3 (on inverse tous les signes)." },
+
+      // Chapitre 14
+      { id: "c14-o1-cours", chapter: 14, objective: "Objectif 1 : Issues et événements", type: "cours", q: "Qu'appelle-t-on « issues » d'une expérience aléatoire ?", a: "Les différents résultats possibles (ex. 1, 2, 3, 4, 5, 6 pour un dé)." },
+      { id: "c14-o2-cours", chapter: 14, objective: "Objectif 2 : Somme des probabilités", type: "cours", q: "À quoi est égale la somme des probabilités de toutes les issues ?", a: "Toujours égale à 1." },
+      { id: "c14-o3-exo", chapter: 14, objective: "Objectif 3 : Équiprobabilité", type: "exo", gen: "c14_de", q: "On lance un dé équilibré. Quelle est la probabilité d'obtenir 5 ou 6 ?", a: "P = 2/6 = 1/3." },
+      { id: "c14-o4-exo", chapter: 14, objective: "Objectif 4 : Événement contraire", type: "exo", gen: "c14_contraire", q: "Si P(A) = 4/9, que vaut P(A barre) ?", a: "P(A barre) = 1 - 4/9 = 5/9." },
+
+      // Chapitre 15
+      { id: "c15-o1-cours", chapter: 15, objective: "Objectif 1 : Équation", type: "cours", q: "Qu'est-ce que résoudre une équation ?", a: "Trouver toutes les valeurs de l'inconnue pour lesquelles l'égalité est vraie." },
+      { id: "c15-o2-exo", chapter: 15, objective: "Objectif 2 : Résoudre une équation", type: "exo", gen: "c15_eq", q: "Résous 5x - 7 = 3.", a: "5x = 10, donc x = 2." },
+      { id: "c15-o3-cours", chapter: 15, objective: "Objectif 3 : Modéliser", type: "cours", q: "Si x est un nombre, comment s'écrit le triple de x augmenté de 5 ?", a: "3x + 5." },
+
+      // Chapitre 16
+      { id: "c16-o1-cours", chapter: 16, objective: "Objectif 1 : Définition du cosinus", type: "cours", q: "Quelle est la formule du cosinus d'un angle aigu dans un triangle rectangle ?", a: "cos(angle) = côté adjacent / hypoténuse." },
+      { id: "c16-o2-cours", chapter: 16, objective: "Objectif 2 : Calculer un angle", type: "cours", q: "Quelle touche de la calculatrice permet de trouver un angle à partir de son cosinus ?", a: "La touche arccos (ou cos⁻¹)." },
+      { id: "c16-o3-exo", chapter: 16, objective: "Objectif 3 : Calculer un côté", type: "exo", gen: "c16_cos", q: "Dans IJK rectangle en I, cos(50°) = KI / 7. Calcule KI (arrondi au dixième).", a: "KI = 7 × cos(50°) ≈ 4,5 cm." },
+
+      // Chapitre 17
+      { id: "c17-o1-cours", chapter: 17, objective: "Objectif 1 : Fréquence", type: "cours", q: "Comment calcule-t-on la fréquence d'une donnée ?", a: "Fréquence = effectif de la donnée / effectif total." },
+      { id: "c17-o2-cours", chapter: 17, objective: "Objectif 2 : Moyenne pondérée", type: "cours", q: "Comment calcule-t-on une moyenne pondérée ?", a: "Somme des (données × effectifs) / effectif total." },
+      { id: "c17-o3-exo", chapter: 17, objective: "Objectif 3 : Médiane", type: "exo", gen: "c17_med", q: "Quelle est la médiane de la série ordonnée : 8 ; 11 ; 12 ; 13 ; 15 ; 17 ; 25 ?", a: "7 valeurs (impair) : la 4e valeur est 13." },
+
+      // Chapitre 18
+      { id: "c18-o1-cours", chapter: 18, objective: "Objectif 1 : Symétrie axiale", type: "cours", q: "Quel est l'axe de symétrie entre un point A et son symétrique A' par rapport à (d) ?", a: "(d) est la médiatrice du segment [AA']." },
+      { id: "c18-o2-cours", chapter: 18, objective: "Objectif 2 : Symétrie centrale", type: "cours", q: "Quelle propriété relie deux droites symétriques par rapport à un point ?", a: "Elles sont parallèles." },
+      { id: "c18-o3-cours", chapter: 18, objective: "Objectif 3 : Translation", type: "cours", q: "Quelles grandeurs conserve une translation ?", a: "Les alignements, les mesures d'angles, les longueurs et les aires." },
+      { id: "c18-o4-exo", chapter: 18, objective: "Objectif 4 : Agrandissement / réduction", type: "exo", gen: "c18_agrand", q: "On agrandit un carré de côté 1 cm par un rapport 3. Quelle est la nouvelle aire ?", a: "L'aire est multipliée par k² = 3² = 9 : nouvelle aire = 9 cm²." },
+
+      // Chapitre 19
+      { id: "c19-o1-exo", chapter: 19, objective: "Objectif 1 : Heure décimale", type: "exo", gen: "c19_duree", q: "Convertis 1h30 en heure décimale.", a: "30/60 = 0,5 h, donc 1h30 = 1,5 h." },
+      { id: "c19-o2-exo", chapter: 19, objective: "Objectif 2 : Vitesse moyenne", type: "exo", gen: "c19_vit", q: "Une distance de 16,2 km est parcourue en 1,35 h. Quelle est la vitesse moyenne ?", a: "V = d / t = 16,2 / 1,35 = 12 km/h." },
+      { id: "c19-o3-cours", chapter: 19, objective: "Objectif 3 : Distance", type: "cours", q: "Quelle formule donne la distance en fonction de la vitesse et de la durée ?", a: "d = V × t." },
+      { id: "c19-o4-cours", chapter: 19, objective: "Objectif 4 : Durée", type: "cours", q: "Quelle formule donne la durée en fonction de la distance et de la vitesse ?", a: "t = d / V." }
+    ];
+
+    const GENERATORS = {
+      c1_carre_parfait() {
+        const n = Math.floor(Math.random() * 11) + 2;
+        return { q: `Donne le carré parfait de ${n} et écris la multiplication associée.`, a: `${n}² = ${n} × ${n} = ${n * n}.` };
+      },
+      c1_carre_dec() {
+        const n = (Math.floor(Math.random() * 8) + 2) / 10;
+        const res = (n * n).toFixed(2).replace(".", ",");
+        const s = String(n).replace(".", ",");
+        return { q: `Calcule ${s}².`, a: `${s}² = ${s} × ${s} = ${res}.` };
+      },
+      c1_aire_carre() {
+        const c = (Math.floor(Math.random() * 60) + 20) / 10;
+        const res = (c * c).toFixed(2).replace(".", ",");
+        const s = String(c).replace(".", ",");
+        return { q: `Quelle est l'aire d'un carré de côté ${s} cm ?`, a: `A = c² = ${s} × ${s} = ${res} cm².` };
+      },
+      c1_cote_carre() {
+        const c = Math.floor(Math.random() * 10) + 3;
+        return { q: `L'aire d'un carré est ${c * c} cm². Quelle est la longueur de son côté ?`, a: `c = √${c * c} = ${c} cm.` };
+      },
+      c2_hyp() {
+        const triples = [[3,4,5],[6,8,10],[5,12,13],[8,15,17]];
+        const [a,b,c] = triples[Math.floor(Math.random() * triples.length)];
+        return { q: `IJK est rectangle en I avec IJ = ${a} cm et IK = ${b} cm. Calcule JK.`, a: `JK² = ${a}² + ${b}² = ${a*a + b*b}, donc JK = ${c} cm.` };
+      },
+      c2_cote() {
+        const hyp = Math.floor(Math.random() * 5) + 8;
+        const cot = Math.floor(Math.random() * 4) + 4;
+        const diff = hyp*hyp - cot*cot;
+        const res = Math.sqrt(diff).toFixed(2).replace(".", ",");
+        return { q: `DEF est rectangle en D avec EF = ${hyp} cm et DF = ${cot} cm. Calcule DE (arrondi au centième).`, a: `DE² = ${hyp*hyp} - ${cot*cot} = ${diff}, donc DE ≈ ${res} cm.` };
+      },
+      c3_sub() {
+        const a = Math.floor(Math.random() * 9) - 6;
+        const b = Math.floor(Math.random() * 9) - 6;
+        return { q: `Calcule (${a}) - (${b}).`, a: `(${a}) + (${-b}) = ${a - b}.` };
+      },
+      c3_mul() {
+        const a = (Math.random() < 0.5 ? -1 : 1) * (Math.floor(Math.random() * 7) + 2);
+        const b = (Math.random() < 0.5 ? -1 : 1) * (Math.floor(Math.random() * 7) + 2);
+        return { q: `Calcule (${a}) × (${b}).`, a: `Résultat : ${a * b}.` };
+      },
+      c3_div() {
+        const b = (Math.random() < 0.5 ? -1 : 1) * (Math.floor(Math.random() * 6) + 2);
+        const q = (Math.random() < 0.5 ? -1 : 1) * (Math.floor(Math.random() * 7) + 2);
+        return { q: `Calcule (${q * b}) ÷ (${b}).`, a: `Résultat : ${q}.` };
+      },
+      c13_red() {
+        const a = Math.floor(Math.random() * 8) + 2;
+        const b = Math.floor(Math.random() * 8) + 2;
+        return { q: `Réduis A = ${a}x + ${b}x.`, a: `A = (${a} + ${b})x = ${a + b}x.` };
+      },
+      c13_dev() {
+        const k = Math.floor(Math.random() * 6) + 2;
+        const a = Math.floor(Math.random() * 7) + 2;
+        return { q: `Développe E = ${k}(${a} + x).`, a: `E = ${k * a} + ${k}x.` };
+      },
+      c13_fact() {
+        const k = Math.floor(Math.random() * 6) + 2;
+        const a = Math.floor(Math.random() * 7) + 2;
+        return { q: `Factorise A = ${k}x + ${k * a}.`, a: `A = ${k}(x + ${a}).` };
+      },
+      c15_eq() {
+        const x = Math.floor(Math.random() * 8) + 1;
+        const a = Math.floor(Math.random() * 4) + 2;
+        const b = Math.floor(Math.random() * 9) + 1;
+        const c = a * x - b;
+        return { q: `Résous ${a}x - ${b} = ${c}.`, a: `${a}x = ${c + b}, donc x = ${x}.` };
+      },
+      c19_duree() {
+        const h = Math.floor(Math.random() * 3) + 1;
+        const mins = [15, 30, 45, 12, 6][Math.floor(Math.random() * 5)];
+        const dec = (h + mins / 60).toString().replace(".", ",");
+        return { q: `Convertis ${h}h${mins} en heure décimale.`, a: `${mins}/60 = ${mins/60}, donc ${h}h${mins} = ${dec} h.` };
+      },
+      c19_vit() {
+        const v = [12, 15, 18, 20, 24][Math.floor(Math.random() * 5)];
+        const t = [1.5, 2, 2.5, 1.25][Math.floor(Math.random() * 4)];
+        const d = (v * t).toString().replace(".", ",");
+        return { q: `Une distance de ${d} km est parcourue en ${String(t).replace(".", ",")} h. Quelle est la vitesse moyenne ?`, a: `V = ${d} / ${String(t).replace(".", ",")} = ${v} km/h.` };
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { mastery: {}, attempts: 0 };
+    }
+
+    let state = loadState();
+    let queue = [];
+    let currentCard = null;
+    let currentVariant = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderStats();
+      renderChapters();
+    }
+
+    function renderStats() {
+      const mastered = CARDS.filter(c => state.mastery[c.id] === "mastered").length;
+      const review = CARDS.filter(c => state.mastery[c.id] === "review").length;
+      document.getElementById("statMastered").textContent = `${mastered} / ${CARDS.length}`;
+      document.getElementById("statReview").textContent = String(review);
+      document.getElementById("statAttempts").textContent = String(state.attempts);
+    }
+
+    function renderChapters() {
+      const grid = document.getElementById("chaptersGrid");
+      grid.innerHTML = "";
+      CHAPTERS.forEach(ch => {
+        const chCards = CARDS.filter(c => c.chapter === ch.id);
+        const done = chCards.filter(c => state.mastery[c.id] === "mastered").length;
+        const pct = chCards.length ? Math.round((done / chCards.length) * 100) : 0;
+
+        const btn = document.createElement("button");
+        btn.className = "chapter-card";
+        btn.innerHTML = `
+          <div class="chapter-num">Chapitre ${ch.id}</div>
+          <div class="chapter-title">${ch.title}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="chapter-meta"><span>${chCards.length} cartes</span><span>${done}/${chCards.length} maîtrisées</span></div>
+        `;
+        btn.onclick = () => startSession(chCards);
+        grid.appendChild(btn);
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startSession(cards) {
+      if (!cards.length) return;
+      queue = shuffle(cards);
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("studyView").classList.add("active");
+      nextCard();
+    }
+
+    function nextCard() {
+      const cardEl = document.getElementById("flashcard");
+      cardEl.classList.remove("flipped");
+      currentVariant = null;
+
+      if (!queue.length) {
+        document.getElementById("cardObjective").textContent = "Session terminée !";
+        document.getElementById("cardQuestion").textContent = "Bravo, tu as terminé toutes les cartes de cette série.";
+        document.getElementById("cardObjectiveBack").textContent = "";
+        document.getElementById("cardAnswer").textContent = "Retourne à l'accueil pour choisir un autre chapitre.";
+        document.getElementById("badgeQueue").textContent = "Reste : 0";
+        currentCard = null;
+        return;
+      }
+
+      currentCard = queue.shift();
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      const ch = CHAPTERS.find(c => c.id === currentCard.chapter);
+      const qText = currentVariant ? currentVariant.q : currentCard.q;
+      const aText = currentVariant ? currentVariant.a : currentCard.a;
+
+      document.getElementById("badgeChapter").textContent = `Ch. ${ch.id} — ${ch.title}`;
+      const typeBadge = document.getElementById("badgeType");
+      typeBadge.textContent = currentCard.type === "exo" ? "Exercice" : "Cours";
+      typeBadge.className = "badge " + (currentCard.type === "exo" ? "badge-exo" : "badge-type");
+      document.getElementById("badgeQueue").textContent = `Reste : ${queue.length + 1}`;
+
+      document.getElementById("cardObjective").textContent = currentCard.objective;
+      document.getElementById("cardQuestion").textContent = qText;
+      document.getElementById("cardObjectiveBack").textContent = currentCard.objective;
+      document.getElementById("cardAnswer").textContent = aText;
+
+      const simBtn = document.getElementById("btnSimilar");
+      simBtn.style.display = (currentCard.gen && GENERATORS[currentCard.gen]) ? "inline-block" : "none";
+    }
+
+    function answerCard(status) {
+      if (!currentCard) return;
+      state.attempts += 1;
+      state.mastery[currentCard.id] = status;
+      if (status === "review") {
+        queue.push(currentCard);
+      }
+      saveState();
+      nextCard();
+    }
+
+    document.getElementById("flashcard").onclick = () => {
+      document.getElementById("flashcard").classList.toggle("flipped");
+    };
+    document.getElementById("btnFlip").onclick = () => {
+      document.getElementById("flashcard").classList.toggle("flipped");
+    };
+    document.getElementById("btnMastered").onclick = () => answerCard("mastered");
+    document.getElementById("btnAgain").onclick = () => answerCard("review");
+    document.getElementById("btnSimilar").onclick = () => {
+      if (!currentCard || !currentCard.gen || !GENERATORS[currentCard.gen]) return;
+      currentVariant = GENERATORS[currentCard.gen]();
+      document.getElementById("flashcard").classList.remove("flipped");
+      renderCurrentCard();
+    };
+    document.getElementById("btnRandom").onclick = () => startSession(CARDS);
+    document.getElementById("btnReviewOnly").onclick = () => {
+      const list = CARDS.filter(c => state.mastery[c.id] === "review");
+      if (!list.length) {
+        alert("Aucune carte marquée « À revoir » pour le moment.");
+        return;
+      }
+      startSession(list);
+    };
+    document.getElementById("btnBack").onclick = () => {
+      document.getElementById("studyView").classList.remove("active");
+      document.getElementById("homeView").style.display = "block";
+    };
+    document.getElementById("btnExport").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "progression-maths-4e.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    document.getElementById("btnReset").onclick = () => {
+      if (confirm("Réinitialiser toute la progression enregistrée dans ce navigateur ?")) {
+        state = { mastery: {}, attempts: 0 };
+        saveState();
+      }
+    };
+
+    document.addEventListener("keydown", e => {
+      if (!document.getElementById("studyView").classList.contains("active")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        document.getElementById("flashcard").classList.toggle("flipped");
+      }
+    });
+
+    renderStats();
+    renderChapters();
+  </script>
+</body>
+</html>
